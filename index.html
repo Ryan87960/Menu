@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>悟茶道 線上點餐</title>
+    <style>
+      :root {
+        --bg: #f7f1e8;
+        --panel: #fffaf4;
+        --panel-strong: #ffffff;
+        --line: #e4d3bf;
+        --text: #3b2718;
+        --muted: #8a7361;
+        --accent: #a65f2b;
+        --accent-dark: #74411b;
+        --chip: #f4eadc;
+        --shadow: 0 12px 28px rgba(96, 58, 27, 0.08);
+        --radius-xl: 24px;
+        --radius-lg: 18px;
+        --radius-md: 14px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+        background: linear-gradient(180deg, #fbf7f1 0%, #f6efe5 100%);
+        color: var(--text);
+      }
+
+      .page {
+        max-width: 1440px;
+        margin: 0 auto;
+        padding: 24px;
+      }
+
+      .hero,
+      .panel {
+        background: rgba(255, 250, 244, 0.92);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow);
+      }
+
+      .hero {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        padding: 28px;
+        margin-bottom: 24px;
+      }
+
+      .hero h1 {
+        margin: 0;
+        font-size: clamp(2rem, 4vw, 3.25rem);
+        letter-spacing: 0.16em;
+      }
+
+      .hero p {
+        margin: 10px 0 0;
+        color: var(--muted);
+        line-height: 1.7;
+      }
+
+      .hero-note {
+        white-space: nowrap;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 14px 22px;
+        color: var(--accent-dark);
+        background: #fff3e6;
+        font-weight: 700;
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr);
+        gap: 20px;
+      }
+
+      .menu-area,
+      .summary-area {
+        padding: 20px;
+      }
+
+      .toolbar {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 18px;
+      }
+
+      .search {
+        flex: 1 1 280px;
+        min-width: 220px;
+      }
+
+      input,
+      select,
+      textarea,
+      button {
+        font: inherit;
+      }
+
+      input,
+      select,
+      textarea {
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 12px 14px;
+        background: #fff;
+        color: var(--text);
+      }
+
+      textarea {
+        min-height: 104px;
+        resize: vertical;
+      }
+
+      .chips {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .chip {
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 10px 18px;
+        background: white;
+        color: var(--accent-dark);
+        cursor: pointer;
+        transition: 0.2s ease;
+      }
+
+      .chip.active,
+      .chip:hover {
+        background: var(--accent);
+        color: white;
+        border-color: var(--accent);
+      }
+
+      .section-title {
+        display: inline-flex;
+        align-items: center;
+        padding: 10px 16px;
+        border-radius: 999px;
+        background: #4c2f1f;
+        color: white;
+        font-weight: 700;
+        margin: 6px 0 14px;
+      }
+
+      .menu-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 16px;
+      }
+
+      .drink-card {
+        background: var(--panel-strong);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-lg);
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .drink-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        align-items: start;
+      }
+
+      .drink-head h3 {
+        margin: 0;
+        font-size: 1.35rem;
+      }
+
+      .price-tag {
+        color: var(--accent);
+        font-weight: 800;
+        white-space: nowrap;
+      }
+
+      .field {
+        display: grid;
+        gap: 6px;
+      }
+
+      .field label,
+      .addons-title {
+        font-size: 0.95rem;
+        color: var(--muted);
+        font-weight: 700;
+      }
+
+      .addon-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .addon-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 8px 12px;
+        background: #fff;
+      }
+
+      .addon-item input {
+        width: auto;
+        margin: 0;
+      }
+
+      .drink-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: auto;
+      }
+
+      .subtotal {
+        font-weight: 800;
+        color: var(--accent-dark);
+      }
+
+      .primary-btn,
+      .ghost-btn {
+        border: none;
+        border-radius: 14px;
+        padding: 12px 16px;
+        cursor: pointer;
+        font-weight: 700;
+      }
+
+      .primary-btn {
+        background: var(--accent);
+        color: white;
+      }
+
+      .primary-btn:hover {
+        background: var(--accent-dark);
+      }
+
+      .ghost-btn {
+        background: var(--chip);
+        color: var(--accent-dark);
+      }
+
+      .summary-area h2 {
+        margin-top: 0;
+        font-size: 2rem;
+      }
+
+      .summary-hint {
+        color: var(--muted);
+        line-height: 1.7;
+      }
+
+      .empty-box {
+        border: 1px dashed var(--line);
+        border-radius: 18px;
+        padding: 20px;
+        text-align: center;
+        color: var(--muted);
+        margin: 18px 0 22px;
+        background: #fffdf9;
+      }
+
+      .order-list {
+        display: grid;
+        gap: 12px;
+        margin: 18px 0 22px;
+      }
+
+      .order-item {
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 14px;
+        background: #fff;
+      }
+
+      .order-top,
+      .summary-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .order-meta {
+        margin-top: 6px;
+        color: var(--muted);
+        font-size: 0.95rem;
+        line-height: 1.6;
+      }
+
+      .summary-block {
+        border-top: 1px solid var(--line);
+        padding-top: 18px;
+        margin-top: 8px;
+      }
+
+      .summary-row {
+        margin: 8px 0;
+      }
+
+      .summary-row.total {
+        font-size: 1.8rem;
+        font-weight: 800;
+        color: var(--accent);
+      }
+
+      .form-grid {
+        display: grid;
+        gap: 10px;
+        margin-top: 16px;
+      }
+
+      .notice {
+        margin-top: 16px;
+        padding: 14px 16px;
+        border-radius: 14px;
+        background: #fff3e6;
+        color: var(--accent-dark);
+        line-height: 1.7;
+      }
+
+      .hidden {
+        display: none;
+      }
+
+      @media (max-width: 1080px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+
+        .hero {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .page {
+          padding: 14px;
+        }
+
+        .hero,
+        .menu-area,
+        .summary-area {
+          padding: 16px;
+        }
+
+        .drink-footer {
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        .hero-note {
+          white-space: normal;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <section class="hero">
+        <div>
+          <h1>悟茶道 線上點餐</h1>
+          <p>
+            依照原菜單整理成可直接下單的線上版，支援尺寸、甜度、冰塊、加料與訂單摘要。<br />
+            可先加入多杯飲品，再填寫姓名、電話與備註完成訂單資訊。
+          </p>
+        </div>
+        <div class="hero-note">全品項買五送一（以門市規則為準）</div>
+      </section>
+
+      <div class="layout">
+        <section class="panel menu-area">
+          <div class="toolbar">
+            <div class="search">
+              <input id="searchInput" type="text" placeholder="搜尋飲品名稱，例如：冬瓜、奶茶、檸檬" />
+            </div>
+            <div class="chips" id="categoryChips"></div>
+          </div>
+
+          <div id="menuSections"></div>
+        </section>
+
+        <aside class="panel summary-area">
+          <h2>訂單摘要</h2>
+          <p class="summary-hint">
+            加入飲品後會自動計算金額，你可以填寫聯絡資訊並整理備註。
+          </p>
+
+          <div id="emptyState" class="empty-box">
+            目前還沒有飲品，請從左側菜單加入訂單。
+          </div>
+          <div id="orderList" class="order-list hidden"></div>
+
+          <div class="summary-block">
+            <div class="summary-row"><span>杯數</span><strong id="cupCount">0</strong></div>
+            <div class="summary-row"><span>小計</span><strong id="subTotal">NT$ 0</strong></div>
+            <div class="summary-row"><span>備註</span><strong>加料與甜冰已含於明細</strong></div>
+            <div class="summary-row total"><span>總計</span><span id="grandTotal">NT$ 0</span></div>
+          </div>
+
+          <div class="form-grid">
+            <input id="customerName" type="text" placeholder="訂購人姓名" />
+            <input id="customerPhone" type="tel" placeholder="聯絡電話" />
+            <textarea id="customerNote" placeholder="外送／自取時間、店家備註、特殊需求"></textarea>
+            <button id="copyOrderBtn" class="primary-btn" type="button">複製訂單文字</button>
+            <button id="clearOrderBtn" class="ghost-btn" type="button">清空目前訂單</button>
+          </div>
+
+          <div class="notice" id="copyFeedback">
+            提示：可先完成選品後按「複製訂單文字」，再貼到 LINE、表單或訊息系統送出。
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <script>
+      const baseOptions = {
+        sweetness: ["無糖", "微糖", "半糖", "少糖", "正常糖"],
+        ice: ["溫", "去冰", "微冰", "少冰", "正常冰"],
+        addons: [
+          { name: "珍珠", price: 10 },
+          { name: "波霸", price: 10 },
+          { name: "椰果", price: 10 },
+          { name: "布丁", price: 15 },
+          { name: "鮮奶", price: 20 },
+        ],
+      };
+
+      const menuData = [
+        {
+          category: "原茶系列",
+          items: [
+            { id: "black-tea", name: "古早の紅茶", sizes: { L: 25, XL: 30 } },
+            { id: "green-tea", name: "蔗香綠茶", sizes: { L: 25, XL: 30 } },
+            { id: "erqing", name: "二七青", sizes: { L: 25, XL: 30 } },
+            { id: "oolong", name: "高山烏龍", sizes: { L: 30, XL: 35 } },
+          ],
+        },
+        {
+          category: "奶香系列",
+          items: [
+            { id: "milk-tea", name: "招牌奶茶", sizes: { L: 35, XL: 45 } },
+            { id: "green-milk-tea", name: "綠奶茶", sizes: { L: 35, XL: 45 } },
+            { id: "oolong-milk-tea", name: "烏龍奶茶", sizes: { L: 40, XL: 50 } },
+            { id: "pearl-milk-tea", name: "珍珠奶茶", sizes: { L: 45, XL: 55 } },
+          ],
+        },
+        {
+          category: "鮮奶系列",
+          items: [
+            { id: "black-fresh-milk", name: "紅茶鮮奶", sizes: { L: 50, XL: 60 } },
+            { id: "green-fresh-milk", name: "綠茶鮮奶", sizes: { L: 50, XL: 60 } },
+            { id: "wintermelon-milk", name: "冬瓜鮮奶", sizes: { L: 55, XL: 65 } },
+          ],
+        },
+        {
+          category: "冬瓜系列",
+          items: [
+            { id: "wintermelon-tea", name: "冬瓜茶", sizes: { L: 30, XL: 40 } },
+            { id: "wintermelon-lemon", name: "冬瓜檸檬", sizes: { L: 40, XL: 50 } },
+            { id: "wintermelon-oolong", name: "冬瓜烏龍", sizes: { L: 40, XL: 50 } },
+          ],
+        },
+        {
+          category: "特調系列",
+          items: [
+            { id: "lemon-green", name: "翡翠檸檬", sizes: { L: 45, XL: 55 } },
+            { id: "plum-green", name: "梅子綠", sizes: { L: 40, XL: 50 } },
+            { id: "honey-black", name: "蜂蜜紅茶", sizes: { L: 40, XL: 50 } },
+            { id: "yakult-green", name: "多多綠", sizes: { L: 50, XL: 60 } },
+          ],
+        },
+      ];
+
+      const state = {
+        category: "全部",
+        query: "",
+        order: [],
+      };
+
+      const categoryChips = document.getElementById("categoryChips");
+      const menuSections = document.getElementById("menuSections");
+      const searchInput = document.getElementById("searchInput");
+      const orderList = document.getElementById("orderList");
+      const emptyState = document.getElementById("emptyState");
+      const cupCount = document.getElementById("cupCount");
+      const subTotal = document.getElementById("subTotal");
+      const grandTotal = document.getElementById("grandTotal");
+      const customerName = document.getElementById("customerName");
+      const customerPhone = document.getElementById("customerPhone");
+      const customerNote = document.getElementById("customerNote");
+      const copyOrderBtn = document.getElementById("copyOrderBtn");
+      const clearOrderBtn = document.getElementById("clearOrderBtn");
+      const copyFeedback = document.getElementById("copyFeedback");
+
+      function formatPrice(num) {
+        return `NT$ ${num}`;
+      }
+
+      function categories() {
+        return ["全部", ...menuData.map((group) => group.category)];
+      }
+
+      function renderCategoryChips() {
+        categoryChips.innerHTML = "";
+        categories().forEach((category) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = `chip ${state.category === category ? "active" : ""}`;
+          button.textContent = category;
+          button.addEventListener("click", () => {
+            state.category = category;
+            renderCategoryChips();
+            renderMenu();
+          });
+          categoryChips.appendChild(button);
+        });
+      }
+
+      function getFilteredMenu() {
+        const query = state.query.trim().toLowerCase();
+        return menuData
+          .filter((group) => state.category === "全部" || group.category === state.category)
+          .map((group) => ({
+            ...group,
+            items: group.items.filter((item) => !query || item.name.toLowerCase().includes(query)),
+          }))
+          .filter((group) => group.items.length > 0);
+      }
+
+      function renderMenu() {
+        const groups = getFilteredMenu();
+        menuSections.innerHTML = "";
+
+        if (!groups.length) {
+          const empty = document.createElement("div");
+          empty.className = "empty-box";
+          empty.textContent = "找不到符合條件的飲品，請換個關鍵字試試。";
+          menuSections.appendChild(empty);
+          return;
+        }
+
+        groups.forEach((group) => {
+          const wrapper = document.createElement("section");
+          const title = document.createElement("div");
+          title.className = "section-title";
+          title.textContent = group.category;
+          wrapper.appendChild(title);
+
+          const grid = document.createElement("div");
+          grid.className = "menu-grid";
+
+          group.items.forEach((item) => {
+            grid.appendChild(createDrinkCard(item));
+          });
+
+          wrapper.appendChild(grid);
+          menuSections.appendChild(wrapper);
+        });
+      }
+
+      function createDrinkCard(item) {
+        const card = document.createElement("article");
+        card.className = "drink-card";
+
+        const sizeOptions = Object.entries(item.sizes);
+        const defaultSize = sizeOptions[0][0];
+
+        card.innerHTML = `
+          <div class="drink-head">
+            <h3>${item.name}</h3>
+            <div class="price-tag">${sizeOptions
+              .map(([size, price]) => `${size} ${price}`)
+              .join(" / ")}</div>
+          </div>
+          <div class="field">
+            <label>尺寸</label>
+            <select class="size-select">
+              ${sizeOptions
+                .map(([size, price]) => `<option value="${size}">${size}｜${formatPrice(price)}</option>`)
+                .join("")}
+            </select>
+          </div>
+          <div class="field">
+            <label>甜度</label>
+            <select class="sweet-select">
+              ${baseOptions.sweetness.map((option) => `<option value="${option}">${option}</option>`).join("")}
+            </select>
+          </div>
+          <div class="field">
+            <label>冰塊</label>
+            <select class="ice-select">
+              ${baseOptions.ice.map((option) => `<option value="${option}">${option}</option>`).join("")}
+            </select>
+          </div>
+          <div class="field">
+            <div class="addons-title">加料</div>
+            <div class="addon-list">
+              ${baseOptions.addons
+                .map(
+                  (addon) => `
+                    <label class="addon-item">
+                      <input type="checkbox" value="${addon.name}" data-price="${addon.price}" />
+                      <span>${addon.name} +${addon.price}</span>
+                    </label>`
+                )
+                .join("")}
+            </div>
+          </div>
+          <div class="drink-footer">
+            <div class="subtotal">本杯：<span class="item-price">${formatPrice(item.sizes[defaultSize])}</span></div>
+            <button class="primary-btn" type="button">加入訂單</button>
+          </div>
+        `;
+
+        const sizeSelect = card.querySelector(".size-select");
+        const priceEl = card.querySelector(".item-price");
+        const addonInputs = [...card.querySelectorAll('input[type="checkbox"]')];
+        const addButton = card.querySelector(".primary-btn");
+
+        function currentPrice() {
+          const sizePrice = item.sizes[sizeSelect.value];
+          const addonTotal = addonInputs.reduce((sum, input) => sum + (input.checked ? Number(input.dataset.price) : 0), 0);
+          return sizePrice + addonTotal;
+        }
+
+        function updatePrice() {
+          priceEl.textContent = formatPrice(currentPrice());
+        }
+
+        sizeSelect.addEventListener("change", updatePrice);
+        addonInputs.forEach((input) => input.addEventListener("change", updatePrice));
+
+        addButton.addEventListener("click", () => {
+          const selectedAddons = addonInputs
+            .filter((input) => input.checked)
+            .map((input) => ({ name: input.value, price: Number(input.dataset.price) }));
+
+          state.order.push({
+            id: `${item.id}-${Date.now()}-${Math.random().toString(16).slice(2, 8)}`,
+            name: item.name,
+            size: sizeSelect.value,
+            basePrice: item.sizes[sizeSelect.value],
+            sweetness: card.querySelector(".sweet-select").value,
+            ice: card.querySelector(".ice-select").value,
+            addons: selectedAddons,
+            total: currentPrice(),
+          });
+
+          addonInputs.forEach((input) => {
+            input.checked = false;
+          });
+          sizeSelect.value = defaultSize;
+          card.querySelector(".sweet-select").selectedIndex = 0;
+          card.querySelector(".ice-select").selectedIndex = 0;
+          updatePrice();
+          renderOrder();
+          copyFeedback.textContent = `已加入：${item.name} ${state.order.at(-1).size}，目前共 ${state.order.length} 杯。`;
+        });
+
+        return card;
+      }
+
+      function renderOrder() {
+        const hasItems = state.order.length > 0;
+        emptyState.classList.toggle("hidden", hasItems);
+        orderList.classList.toggle("hidden", !hasItems);
+        orderList.innerHTML = "";
+
+        let total = 0;
+
+        state.order.forEach((item, index) => {
+          total += item.total;
+          const addonText = item.addons.length
+            ? item.addons.map((addon) => `${addon.name} +${addon.price}`).join("、")
+            : "無加料";
+
+          const row = document.createElement("div");
+          row.className = "order-item";
+          row.innerHTML = `
+            <div class="order-top">
+              <strong>${index + 1}. ${item.name}｜${item.size}</strong>
+              <strong>${formatPrice(item.total)}</strong>
+            </div>
+            <div class="order-meta">甜度：${item.sweetness}｜冰塊：${item.ice}<br />加料：${addonText}</div>
+            <div style="margin-top:10px; display:flex; justify-content:flex-end;">
+              <button class="ghost-btn" type="button" data-remove-id="${item.id}">移除</button>
+            </div>
+          `;
+          orderList.appendChild(row);
+        });
+
+        orderList.querySelectorAll("[data-remove-id]").forEach((button) => {
+          button.addEventListener("click", () => {
+            state.order = state.order.filter((item) => item.id !== button.dataset.removeId);
+            renderOrder();
+          });
+        });
+
+        cupCount.textContent = String(state.order.length);
+        subTotal.textContent = formatPrice(total);
+        grandTotal.textContent = formatPrice(total);
+      }
+
+      function buildOrderText() {
+        const lines = [];
+        lines.push("悟茶道 線上訂單");
+        lines.push("====================");
+        state.order.forEach((item, index) => {
+          const addonText = item.addons.length
+            ? item.addons.map((addon) => `${addon.name}+${addon.price}`).join("、")
+            : "無加料";
+          lines.push(
+            `${index + 1}. ${item.name} ${item.size} ${formatPrice(item.total)} / ${item.sweetness} / ${item.ice} / ${addonText}`
+          );
+        });
+        lines.push("--------------------");
+        lines.push(`杯數：${state.order.length}`);
+        lines.push(`總計：${grandTotal.textContent}`);
+        lines.push(`訂購人：${customerName.value || "未填寫"}`);
+        lines.push(`電話：${customerPhone.value || "未填寫"}`);
+        lines.push(`備註：${customerNote.value || "無"}`);
+        return lines.join("\n");
+      }
+
+      searchInput.addEventListener("input", (event) => {
+        state.query = event.target.value;
+        renderMenu();
+      });
+
+      copyOrderBtn.addEventListener("click", async () => {
+        if (!state.order.length) {
+          copyFeedback.textContent = "目前沒有飲品，請先加入至少一杯再複製訂單。";
+          return;
+        }
+
+        const orderText = buildOrderText();
+        try {
+          await navigator.clipboard.writeText(orderText);
+          copyFeedback.textContent = "訂單文字已複製，可直接貼到 LINE、訊息或表單。";
+        } catch (error) {
+          copyFeedback.textContent = `無法自動複製，請手動複製以下內容：\n${orderText}`;
+        }
+      });
+
+      clearOrderBtn.addEventListener("click", () => {
+        state.order = [];
+        renderOrder();
+        copyFeedback.textContent = "已清空目前訂單。";
+      });
+
+      renderCategoryChips();
+      renderMenu();
+      renderOrder();
+    </script>
+  </body>
+</html>
